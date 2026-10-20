@@ -93,7 +93,10 @@ deploy_cert() {
   # cp "${KEYFILE}" "${FULLCHAINFILE}" /etc/nginx/ssl/; chown -R nginx: /etc/nginx/ssl
   # systemctl reload nginx
 
-  touch "$(dirname "$0")/$CERT_CHANGED_FLAG"
+  if ! touch ${CERT_CHANGED_FLAG}; then
+    send_error_alert "deploy_cert" "Cannot update $CERT_CHANGED_FLAG"
+    return 1
+  fi
 }
 
 deploy_ocsp() {

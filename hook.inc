@@ -481,7 +481,7 @@ startup() {
   echo
 }
 
-# Send email alert to admin.
+# Send email alert to admin. Used only for errors in cert expiry
 send_alert()
 {
   local DOMAIN=$1
@@ -500,4 +500,26 @@ send_alert()
           -e "s,@FROM_EMAIL@,$FROM_EMAIL,g" \
           -e "s,@OWNER_EMAIL@,$OWNER_EMAIL,g" \
     | $SENDMAIL $OWNER_EMAIL
+}
+
+# Send email alert when a hook operation fails
+send_error_alert() {
+  local FUNCTION=$1
+  local ERROR=$2
+  local SENDMAIL=$(command -v sendmail)
+
+  if [ -z "$SENDMAIL" ]; then
+    echo "sendmail not found" >&2
+    return 1
+  fi
+
+  {
+    printf 'To: %s\n' "$OWNER_EMAIL"
+    printf 'From: %s\n' "$FROM_EMAIL"
+    printf 'Subject: dehydrated hook error on %s\n' "$(hostname)"
+    printf '\n'
+    printf 'Function: %s\n' "$FUNCTION"
+    printf 'Error: %s\n' "$ERROR"
+    printf 'Date: %s\n' "$(date)"
+  } | $SENDMAIL $OWNER_EMAIL
 }

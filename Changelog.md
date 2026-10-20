@@ -1,5 +1,9 @@
 # Changelog
 
+- Oct 20, 2026
+  - bug fix: $CERT_CHANGED_FLAG was touched badly in hook.sh deploy_cert() function
+  - added a send_error_alert function to alert in case of hook operation fails
+
 - Oct 10, 2026 (v. 4.0.3)
   - sendmail bin determined by 'command -v', instead of using the sendmail shipped by qmail
     by default
