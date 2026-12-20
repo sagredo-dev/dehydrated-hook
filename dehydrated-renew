@@ -27,17 +27,17 @@ fi
 
 . $HOOK_INC
 
-rm -f $CERT_CHANGED_FLAG
+# Run dehydrated.
+"$DEHYDRATED" -c -g "$@"
+DEHYDRATED_STATUS=$?
 
-if [ -z "$DEHYDRATED" ]; then
-  echo "dehydrated not found" >&2
-  exit 1
+if [ -f "$CERT_CHANGED_FLAG" ]; then
+  if cert_sync; then
+    rm -f "$CERT_CHANGED_FLAG"
+  else
+    send_error_alert "cert_sync" "Certificate synchronization failed"
+    exit 1
+  fi
 fi
 
-# can pass other options like -x
-$DEHYDRATED -c -g "$@"
-
-if [ -f $CERT_CHANGED_FLAG ]; then
-  cert_sync
-  rm -f $CERT_CHANGED_FLAG
-fi
+exit "$DEHYDRATED_STATUS"
