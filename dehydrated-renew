@@ -28,8 +28,11 @@ fi
 . $HOOK_INC
 
 # Run dehydrated.
-"$DEHYDRATED" -c -g "$@"
-DEHYDRATED_STATUS=$?
+if "$DEHYDRATED" -c -g "$@"; then
+  DEHYDRATED_STATUS=0
+else
+  DEHYDRATED_STATUS=$?
+fi
 
 if [ -f "$CERT_CHANGED_FLAG" ]; then
   if cert_sync; then
